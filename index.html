@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123f91"><title>Sarvodaya Public School</title>
+<link rel="manifest" href="manifest.json"><style>
+:root{--blue:#123f91;--sky:#eaf3ff;--ink:#14213d;--muted:#64748b}*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#f3f6fb;color:var(--ink)}header{background:linear-gradient(120deg,#0c3280,#1673d1);color:white;padding:18px 16px 22px;border-radius:0 0 24px 24px}header .top{display:flex;align-items:center;gap:12px}.logo{width:54px;height:54px;border-radius:50%;background:white;display:grid;place-items:center;color:#123f91;font-size:28px;border:3px solid #ffca28}h1{font-size:19px;margin:0}header p{margin:3px 0 0;font-size:12px;opacity:.9}.wrap{max-width:900px;margin:auto}.welcome{background:white;margin:-12px 14px 16px;padding:15px;border-radius:16px;box-shadow:0 5px 18px #16365a14}.welcome strong{font-size:17px}.welcome small{display:block;color:var(--muted);margin-top:3px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 14px}.tile{background:white;border:0;border-radius:16px;padding:17px 14px;text-align:left;box-shadow:0 4px 14px #1e3a5f0d;color:var(--ink);cursor:pointer;min-height:105px}.tile .ico{font-size:25px}.tile b{display:block;margin-top:7px}.tile small{color:var(--muted)}.section{padding:0 14px 24px}.panel{background:white;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 4px 14px #1e3a5f0d}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}button,.btn{border:0;border-radius:10px;background:var(--blue);color:white;padding:10px 14px;font-weight:650;cursor:pointer}button.secondary{background:#e8f0ff;color:var(--blue)}input,select,textarea{width:100%;padding:11px;border:1px solid #d7dfeb;border-radius:10px;margin:6px 0 12px;font:inherit}label{font-size:13px;font-weight:650}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:9px;border-bottom:1px solid #e7edf5;text-align:left}th{color:#52627a}.hidden{display:none}.back{background:#e8f0ff;color:#123f91;margin-bottom:10px}.notice{background:#fff8df;padding:12px;border-radius:12px;color:#705400;font-size:13px}.pill{font-size:11px;background:#eaf3ff;color:#123f91;padding:4px 8px;border-radius:20px}.login{max-width:440px;margin:35px auto;padding:20px}.login .panel{text-align:center}.footer{text-align:center;color:#718096;font-size:11px;padding:24px}@media(min-width:650px){.grid{grid-template-columns:repeat(4,1fr)}header{padding:24px}.welcome{margin-top:-12px}}
+</style></head><body><div class="wrap">
+<header><div class="top"><div class="logo">📘</div><div><h1>SARVODAYA PUBLIC SCHOOL</h1><p>Learn • Grow • Excel | Bamandiha, Sarath, Deoghar, Jharkhand</p></div></div></header>
+<main id="app">
+<div class="welcome row"><div><strong id="welcomeText">Welcome to School App</strong><small>Smart School Management System · Nursery to 5th</small></div><span class="pill" id="roleTag">Guest</span></div>
+<div id="home" class="grid">
+<button class="tile" onclick="openPage('students')"><span class="ico">👨‍🎓</span><b>Students</b><small>Student records</small></button>
+<button class="tile" onclick="openPage('teachers')"><span class="ico">👩‍🏫</span><b>Teachers</b><small>Staff details</small></button>
+<button class="tile" onclick="openPage('attendance')"><span class="ico">📅</span><b>Attendance</b><small>Daily attendance</small></button>
+<button class="tile" onclick="openPage('fees')"><span class="ico">💳</span><b>Fees</b><small>Fee records</small></button>
+<button class="tile" onclick="openPage('homework')"><span class="ico">📚</span><b>Homework</b><small>Class assignments</small></button>
+<button class="tile" onclick="openPage('exams')"><span class="ico">📝</span><b>Examination</b><small>Marks and results</small></button>
+<button class="tile" onclick="openPage('notices')"><span class="ico">📢</span><b>Notice Board</b><small>School updates</small></button>
+<button class="tile" onclick="openPage('settings')"><span class="ico">⚙️</span><b>Settings / Login</b><small>Choose user role</small></button>
+</div>
+<section id="page" class="section hidden"></section>
+</main><div class="footer">Sarvodaya Public School · Smart School, Bright Future<br>Prototype v1 · Data stored on this device only</div>
+</div>
+
+<script>
+const store = {students:[], teachers:[], attendance:[], fees:[], homework:[], exams:[], notices:[]};
+let role = localStorage.getItem('sps_role') || 'Guest';
+
+function byId(id){ return document.getElementById(id); }
+function value(id){ return byId(id).value.trim(); }
+function load(){
+  Object.keys(store).forEach(k=>{
+    try { store[k] = JSON.parse(localStorage.getItem('sps_'+k) || '[]'); }
+    catch(e){ store[k] = []; }
+  });
+  byId('roleTag').textContent = role;
+  byId('welcomeText').textContent = role === 'Guest' ? 'Welcome to School App' : 'Welcome, ' + role;
+}
+function save(k){ localStorage.setItem('sps_'+k, JSON.stringify(store[k])); }
+
+function openPage(key){
+  byId('home').classList.add('hidden');
+  const p = byId('page');
+  p.classList.remove('hidden');
+  const titles = {
+    students:'Student Management', teachers:'Teacher Management',
+    attendance:'Daily Attendance', fees:'Fees Management',
+    homework:'Homework', exams:'Examination & Results',
+    notices:'Notice Board', settings:'Login & Settings'
+  };
+  let body = '';
+  if(key === 'settings'){
+    body = `<div class="panel"><h3>Select your role</h3>
+      <p>Choose the section you use in the school.</p>
+      <select id="roleSelect"><option>Admin</option><option>Teacher</option><option>Student</option><option>Parent</option></select>
+      <button onclick="setRole()">Continue</button>
+      <p class="notice">This is a prototype role selector, not a secure password login.</p></div>`;
+  } else if(key === 'students' || key === 'teachers'){
+    const student = key === 'students';
+    body = `<div class="panel"><h3>Add ${student?'Student':'Teacher'}</h3>
+      <label>Name</label><input id="nameInput" placeholder="Full name">
+      <label>${student?'Class':'Subject / Designation'}</label><input id="extraInput" placeholder="${student?'Nursery / LKG / Class 1':'e.g. Mathematics'}">
+      <label>Parent / Phone (optional)</label><input id="phoneInput" placeholder="Contact details">
+      <button onclick="addRecord('${key}')">Save Record</button></div>
+      <div class="panel"><div class="row"><h3>${titles[key]}</h3><span class="pill" id="count"></span></div><div id="records"></div></div>`;
+  } else if(key === 'attendance'){
+    body = `<div class="panel"><h3>Mark Attendance</h3>
+      <label>Student name</label><input id="attName" placeholder="Student name">
+      <label>Date</label><input id="attDate" type="date">
+      <label>Status</label><select id="attStatus"><option>Present</option><option>Absent</option><option>Leave</option></select>
+      <button onclick="addAttendance()">Save Attendance</button></div>
+      <div class="panel"><h3>Attendance Register</h3><div id="records"></div></div>`;
+  } else if(key === 'fees'){
+    body = `<div class="panel"><h3>Record Fee Payment</h3>
+      <label>Student name</label><input id="feeName" placeholder="Student name">
+      <label>Amount (₹)</label><input id="feeAmount" type="number" placeholder="Amount">
+      <label>Payment status</label><select id="feeStatus"><option>Paid</option><option>Due</option></select>
+      <button onclick="addFee()">Save Fee</button></div><div class="panel"><h3>Fee Register</h3><div id="records"></div></div>`;
+  } else if(key === 'homework'){
+    body = `<div class="panel"><h3>Publish Homework</h3>
+      <label>Class</label><input id="hwClass" placeholder="Class 2">
+      <label>Subject</label><input id="hwSubject" placeholder="Subject">
+      <label>Assignment</label><textarea id="hwTask" placeholder="Homework details"></textarea>
+      <button onclick="addHomework()">Publish</button></div><div class="panel"><h3>Homework List</h3><div id="records"></div></div>`;
+  } else if(key === 'exams'){
+    body = `<div class="panel"><h3>Add Exam Result</h3>
+      <label>Student name</label><input id="resultName" placeholder="Student name">
+      <label>Exam / Subject</label><input id="examName" placeholder="Unit Test - English">
+      <label>Marks</label><input id="examMarks" type="number" placeholder="Marks obtained">
+      <button onclick="addExam()">Save Result</button></div><div class="panel"><h3>Results</h3><div id="records"></div></div>`;
+  } else {
+    body = `<div class="panel"><h3>Publish School Notice</h3>
+      <label>Notice title</label><input id="noticeTitle" placeholder="Holiday notice">
+      <label>Message</label><textarea id="noticeMessage" placeholder="Notice details"></textarea>
+      <button onclick="addNotice()">Publish Notice</button></div><div class="panel"><h3>Notices</h3><div id="records"></div></div>`;
+  }
+  p.innerHTML = `<button class="back" onclick="goHome()">← Dashboard</button><h2>${titles[key]}</h2>${body}`;
+  renderRecords(key);
+}
+function goHome(){
+  byId('page').classList.add('hidden');
+  byId('home').classList.remove('hidden');
+}
+function setRole(){
+  role = byId('roleSelect').value;
+  localStorage.setItem('sps_role', role);
+  load(); goHome();
+}
+function addRecord(k){
+  const name = value('nameInput');
+  if(!name){ alert('Name is required'); return; }
+  store[k].push({name, detail:value('extraInput'), contact:value('phoneInput')});
+  save(k); openPage(k);
+}
+function addAttendance(){
+  const name = value('attName');
+  if(!name){ alert('Student name is required'); return; }
+  store.attendance.push({name, date:value('attDate') || new Date().toISOString().slice(0,10), status:byId('attStatus').value});
+  save('attendance'); openPage('attendance');
+}
+function addFee(){
+  const name=value('feeName'), amount=value('feeAmount');
+  if(!name || !amount){ alert('Student name and amount are required'); return; }
+  store.fees.push({name, amount, status:byId('feeStatus').value});
+  save('fees'); openPage('fees');
+}
+function addHomework(){
+  const task=value('hwTask');
+  if(!task){ alert('Homework details are required'); return; }
+  store.homework.push({class:value('hwClass'), subject:value('hwSubject'), task});
+  save('homework'); openPage('homework');
+}
+function addExam(){
+  const name=value('resultName'), marks=value('examMarks');
+  if(!name || !marks){ alert('Student name and marks are required'); return; }
+  store.exams.push({name, exam:value('examName'), marks});
+  save('exams'); openPage('exams');
+}
+function addNotice(){
+  const title=value('noticeTitle');
+  if(!title){ alert('Notice title is required'); return; }
+  store.notices.push({title, message:value('noticeMessage'), date:new Date().toLocaleDateString('en-IN')});
+  save('notices'); openPage('notices');
+}
+function renderRecords(k){
+  const el=byId('records');
+  if(!el) return;
+  const rows=store[k] || [];
+  const count=byId('count');
+  if(count) count.textContent=rows.length+' records';
+  if(!rows.length){ el.textContent='No records added yet.'; el.style.color='#718096'; return; }
+  const table=document.createElement('table');
+  const tbody=document.createElement('tbody');
+  rows.forEach((record,index)=>{
+    const tr=document.createElement('tr');
+    const td=document.createElement('td');
+    td.textContent=Object.values(record).join(' · ');
+    const action=document.createElement('td');
+    const del=document.createElement('button');
+    del.className='secondary'; del.textContent='Delete';
+    del.addEventListener('click',()=>removeRecord(k,index));
+    action.appendChild(del); tr.append(td,action); tbody.appendChild(tr);
+  });
+  table.appendChild(tbody); el.replaceChildren(table);
+}
+function removeRecord(k,i){
+  if(confirm('Delete this record?')){
+    store[k].splice(i,1); save(k); openPage(k);
+  }
+}
+load();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.log('PWA offline setup:',err)));
+}
+</script>
+</body></html>
